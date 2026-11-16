@@ -65,6 +65,10 @@ router.route("/")
 
 router.get("/new", isLoggedIn, listingController.renderNewForm);
 
+router.get("/search-suggestions",
+    wrapAsync(listingController.searchSuggestions)
+);
+
 router.route("/:id")
     .get(wrapAsync(listingController.showListing))
     .put(

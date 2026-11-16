@@ -6,10 +6,27 @@ config.apiKey = mapToken;
 // let GeocodingControl = require( "@maptiler/geocoding-control/maptilersdk");
 // import "@maptiler/sdk/dist/maptiler-sdk.css";
 
-module.exports.index = async(req, res) => {
-    const allListings = await Listing.find({});
+module.exports.index = async (req, res) => {
+    let { search } = req.query;
+
+    let allListings;
+
+    if (search && search.trim() !== "") {
+        allListings = await Listing.find({
+            $or: [
+        { title: { $regex: search.trim(), $options: "i" } },
+        { location: { $regex: search.trim(), $options: "i" } },
+        { country: { $regex: search.trim(), $options: "i" } }
+    ]
+        });
+    } else {
+        allListings = await Listing.find({});
+    }
+
     res.render("./listings/index.ejs", { allListings });
 };
+
+
 
 module.exports.renderNewForm = (req, res) => {
     res.render("listings/new.ejs")
@@ -83,4 +100,39 @@ module.exports.destroyListing = async(req, res) => {
     let deletedListing = await Listing.findByIdAndDelete(id);
     req.flash("success", "listing Deleted!");
     res.redirect("/listings");
+};
+
+
+module.exports.searchSuggestions = async (req, res) => {
+    let { q } = req.query;
+
+    if (!q || q.trim() === "") {
+        return res.json([]);
+    }
+
+    let search = q.trim();
+    let regex = new RegExp(
+        search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        "i"
+    );
+
+    let listings = await Listing.find({
+        $or: [
+            { title: regex },
+            { location: regex },
+            { country: regex }
+        ]
+    }).select("title location country").limit(5);
+
+    let suggestions = [
+        ...new Set(
+            listings.flatMap(listing => [
+                listing.title,
+                listing.location,
+                listing.country
+            ]).filter(Boolean)
+        )
+    ];
+
+    res.json(suggestions);
 };

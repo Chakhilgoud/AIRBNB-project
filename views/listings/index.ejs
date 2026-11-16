@@ -97,6 +97,17 @@ opacity: 0.7
 </div>
  </div>
     </div>
+
+<% if (allListings.length === 0) { %>
+    <div class="text-center mt-5">
+        <h3>No listings found!</h3>
+        <p>Sorry, we couldn't find any listings matching your search.</p>
+        <a href="/listings" class="btn btn-dark">
+            View All Listings
+        </a>
+    </div>
+<% } %>
+
     <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
  <% for(let listing of allListings) { %>
     <a href="/listings/<%= listing._id %>"  class="listing-link">
