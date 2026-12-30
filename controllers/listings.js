@@ -41,12 +41,12 @@ module.exports.showListing = async(req, res) => {
         req.flash("error", "Listing YOU REQUESTED FOR DOES NOT EXIST");
         return res.redirect("/listings");
     }
+
     res.render("listings/show.ejs", {listing});
 };
 
 module.exports.createListing = async(req, res, next) => {
     
-    // FIX 1: Added req.file check to prevent crash if no image uploaded
     if (!req.file) {
         req.flash("error", "Please upload an image");
         return res.redirect("/listings/new");

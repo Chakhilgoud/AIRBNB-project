@@ -6,7 +6,9 @@
 <div class="card col-6 offset-3 show-card">
     <img src="<%= listing.image.url %>" class="card-img-top show-img" alt="listing_image">
   <div class="card-body">
-    <p class="card-text"> Owned By  <li><%= listing.owner %></li></p>
+    <p class="card-text">
+    Owned By: <%= listing.owner.username %>
+</p>
      <p  class="card-text"><%= listing.description %> </p> 
       <p  class="card-text"> &#8377;<%=listing.price%> <br></p>  
     <p  class="card-text">  <%= listing.location%></p>
